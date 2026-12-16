@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
+import AdminMailbox from './AdminMailbox';
 import { 
   Send, 
   Inbox, 
@@ -32,7 +33,28 @@ interface AdminMessagesProps {
   submissions: Submission[];
 }
 
-export default function AdminMessages({ lang, adminEmail, adminRole, submissions }: AdminMessagesProps) {
+export default function AdminMessages(props: AdminMessagesProps) {
+  const [view, setView] = useState<'contact' | 'mailbox'>('contact');
+  const isAr = props.lang === 'ar';
+  return (
+    <div className="space-y-5" dir={isAr ? 'rtl' : 'ltr'}>
+      {props.adminRole === 'main' && (
+        <div className="flex flex-wrap gap-2 rounded-xl border border-white/10 bg-[#083D52] p-3">
+          {(['contact', 'mailbox'] as const).map(tab => (
+            <button key={tab} type="button" aria-pressed={view === tab}
+              onClick={() => setView(tab)}
+              className={'rounded-lg px-4 py-2 text-sm font-bold ' + (view === tab ? 'bg-[#F5C842] text-[#083D52]' : 'text-white hover:bg-white/10')}>
+              {tab === 'contact' ? (isAr ? 'رسائل التواصل' : 'Contact inquiries') : (isAr ? 'البريد الإلكتروني' : 'Email mailbox')}
+            </button>
+          ))}
+        </div>
+      )}
+      {view === 'mailbox' && props.adminRole === 'main' ? <AdminMailbox lang={props.lang} /> : <ContactInquiries {...props} />}
+    </div>
+  );
+}
+
+function ContactInquiries({ lang, adminEmail, adminRole, submissions }: AdminMessagesProps) {
   const isAr = lang === 'ar';
   const t = translations[lang];
   const isMainAdmin = adminRole === 'main';
