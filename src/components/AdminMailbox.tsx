@@ -3,7 +3,7 @@ import { Inbox, Send, RefreshCw, Plus, Search, Reply, X } from 'lucide-react';
 import { supabase } from '../supabaseService';
 import { Language } from '../types';
 
-type Mail = { id: string; threadId: string; from: string; to: string; subject: string; date: number; snippet: string; unread: boolean; sent: boolean; body?: string; previewOnly?: boolean; truncated?: boolean };
+type Mail = { id: string; threadId: string; from: string; to: string; replyAddress: string; subject: string; date: number; snippet: string; unread: boolean; sent: boolean; body?: string; previewOnly?: boolean; truncated?: boolean };
 type Folder = 'INBOX' | 'SENT';
 const field = 'w-full rounded-lg border border-white/10 bg-[#083D52] px-3 py-2 text-white text-sm outline-none focus:border-[#F5C842]';
 const button = 'inline-flex items-center justify-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm font-bold text-white hover:bg-white/10 disabled:opacity-50';
@@ -132,7 +132,7 @@ export default function AdminMailbox({ lang }: { lang: Language }) {
           {compose && <form className="rounded-2xl border border-white/10 bg-[#0A4F68] p-4 space-y-3" onSubmit={e => { e.preventDefault(); send(); }}>
             <div className="flex justify-between items-center"><h3 className="font-extrabold">{replyTo ? tr('Reply to email', 'الرد على البريد') : tr('Compose email', 'إنشاء بريد')}</h3>
               <button type="button" className={button} disabled={busy} aria-label={tr('Close composer', 'إغلاق المحرر')} onClick={() => { if (confirmDiscard()) clear(); }}><X size={16}/></button></div>
-            {replyTo ? <p className="text-xs break-all" dir="auto">{tr('Reply to:', 'الرد على:')} {replyTo.from} — {replyTo.subject}</p> : <>
+            {replyTo ? <p className="text-xs break-all" dir="auto">{tr('Reply to:', 'الرد على:')} {replyTo.replyAddress || replyTo.from} — {replyTo.subject}</p> : <>
               <label className="block text-xs">{tr('To', 'إلى')}<input type="email" required className={field} dir="ltr" value={to} maxLength={254} disabled={busy} onChange={e => setTo(e.target.value)}/></label>
               <label className="block text-xs">{tr('Subject', 'الموضوع')}<input required className={field} dir="auto" value={subject} maxLength={500} disabled={busy} onChange={e => setSubject(e.target.value)}/></label>
             </>}

@@ -116,6 +116,7 @@ function summarize(m: any, full = false) {
   return {
     id: String(m.id), threadId: String(m.threadId),
     from: getHeader(m, 'From'), to: getHeader(m, 'To'),
+    replyAddress: getHeader(m, 'Reply-To') || getHeader(m, 'From'),
     subject: getHeader(m, 'Subject'), date: Number(m.internalDate) || 0,
     snippet: String(m.snippet || ''), unread: m.labelIds?.includes('UNREAD') || false,
     sent: m.labelIds?.includes('SENT') || false,
